@@ -9,7 +9,7 @@ from datetime import date
 
 import pytest
 
-from prestamos import dias_de_atraso, prestar
+from prestamos import devolver, dias_de_atraso, prestar
 
 HOY = date(2026, 11, 2)
 
@@ -102,3 +102,22 @@ def test_dias_de_atraso_devuelto_un_dia_antes_es_0():
 
 def test_dias_de_atraso_devuelto_una_semana_antes_es_0():
     assert dias_de_atraso(date(2026, 11, 10), date(2026, 11, 3)) == 0
+
+
+def test_devolver_guarda_y_devuelve_el_prestamo():
+    prestamos = [prestamo(7, "L7", "Ana Quispe")]
+    fecha = date(2026, 11, 4)
+    resultado = devolver(prestamos, 7, fecha)
+    assert resultado is prestamos[0]
+    assert prestamos[0]["devuelto"] == fecha
+
+
+def test_devolver_prestamo_inexistente_da_error():
+    with pytest.raises(ValueError, match="No existe el préstamo 7"):
+        devolver([], 7, date(2026, 11, 4))
+
+
+def test_devolver_prestamo_ya_devuelto_da_error():
+    prestamos = [prestamo(7, "L7", "Ana Quispe", devuelto=date(2026, 11, 3))]
+    with pytest.raises(ValueError, match="El préstamo 7 ya fue devuelto"):
+        devolver(prestamos, 7, date(2026, 11, 4))
