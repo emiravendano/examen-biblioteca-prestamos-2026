@@ -30,14 +30,6 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** ajustado. Quité la descripción archivo por archivo, porque el agente la puede deducir leyendo el código. Agregué lo que no puede adivinar: que `catalogo.py` y `reporte.py` no se modifican, que los mensajes de error deben ser exactamente los del docstring y que nunca se cambia un test solo para que pase.
 - **Cómo lo verifiqué:** leí el archivo completo antes de guardarlo y comprobé que los comandos que menciona funcionan: `python -m pytest` pasa los tests que vienen con el proyecto y `python reporte.py` muestra la tabla.
 
-## Declaración de uso de IA
-
-Completa esta sección al final del examen:
-
-- **Modelo y proveedor:** (por ejemplo: el modelo y el servicio que usaste en OpenCode)
-- **Qué hizo la IA:** ...
-- **Qué hice yo:** ...
-
 ### Entrada 1
 
 - **Fecha:** 2026-11-28
@@ -74,20 +66,30 @@ Completa esta sección al final del examen:
 - **Paso del laboratorio:** RED y GREEN de `devolver`
 - **Prompt clave (literal):**
   > Escribe en `test_prestamos.py` los tests de `devolver`, uno por cada regla de su docstring, con el mismo estilo que los tests de `prestar`. No modifiques `prestamos.py`.
-- **Qué propuso el agente:** aún no implementado; los tests comprobarán el retorno y mutación del registro, id inexistente y devolución duplicada.
-- **Decisión:** los tests se guardarán y confirmarán antes de implementar la función.
-- **Cómo lo verifiqué:** pytest debe mostrar los casos nuevos fallando con `NotImplementedError` antes del cambio de producción y todo verde después.
+- **Qué propuso el agente:** tres tests para el camino correcto, el id inexistente y un préstamo ya devuelto. Los tres fallaron con `NotImplementedError` antes de tocar `prestamos.py`.
+- **Decisión:** acepté los tests porque cubren cada regla del docstring y mantienen el estilo de los tests existentes. Implementé la búsqueda, mutación y mensajes exactos sin modificar los tests.
+- **Cómo lo verifiqué:** RED: 3 failed, 10 passed. GREEN: `python -m pytest -q` dio 13 passed y `python reporte.py` mostró las fechas de devolución.
 
 ### Entrada 5
 
 - **Fecha:** 2026-11-28
-- **Paso del laboratorio:** declaración de uso de IA
+- **Paso del laboratorio:** RED y GREEN de `calcular_multa`
 - **Prompt clave (literal):**
-  > Implementa `devolver` en `prestamos.py` para que pasen los tests. No modifiques los tests.
-- **Qué propuso el agente:** asistencia en lectura del README, propuesta de plan, autoría/revisión de tests e implementación, y análisis de discrepancias entre docstrings y código.
-- **Decisión:** revisaré cada diff, los resultados RED/GREEN y los commits; yo dirijo el orden TDD y compruebo comandos/salida.
-- **Cómo lo verifiqué:** sesión ChatGPT Codex, modelo GPT-6 (OpenAI); las pruebas y commits locales permiten auditar la secuencia.
+  > Escribe en `test_prestamos.py` los tests de `calcular_multa`: el caso normal, los errores y los casos límite que indican su docstring y los de las funciones que usa. Los valores esperados deben salir de los docstrings, no de lo que devuelve el código. No modifiques `prestamos.py`.
+- **Qué propuso el agente:** seis casos: préstamo no devuelto, sin atraso, un día de atraso, cuatro días, el máximo exacto y más allá del máximo.
+- **Decisión:** acepté los casos; ajusté el caso de máximo exacto a 20 días (1000 céntimos). La implementación reutiliza `dias_de_atraso` y limita con `MULTA_MAXIMA`, todo en enteros.
+- **Cómo lo verifiqué:** RED: los seis casos fallaron con `NotImplementedError`. GREEN: `python -m pytest -q` dio 20 passed; el reporte muestra S/ 0.50 por un día y S/ 10.00 al alcanzar el tope.
+
+### Entrada 6
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** cierre y declaración de uso de IA
+- **Prompt clave (literal):**
+  > Implementa `calcular_multa` en `prestamos.py` para que pasen los tests. No modifiques los tests.
+- **Qué propuso el agente:** cálculo por día de atraso a 50 céntimos, con límite de 1000 céntimos, y error exacto si no hay fecha de devolución.
+- **Decisión:** acepté tras revisar los cambios y la salida del reporte; mantuve `catalogo.py` y `reporte.py` intactos y no agregué dependencias.
+- **Cómo lo verifiqué:** suite completa en verde (20 passed); los commits muestran cada RED antes de su GREEN. Confirmé que `prestamos.json` permanece ignorado/no versionado.
 
 - **Modelo y proveedor:** GPT-6, OpenAI (ChatGPT Codex).
 - **Qué hizo la IA:** ayudó a revisar las instrucciones, proponer el plan, preparar tests e implementación y detectar el error de límite en `dias_de_atraso`.
-- **Qué hice yo:** revisé docstrings y cambios, confirmé el baseline, evalué el plan, dirigí el orden TDD y ejecuté las verificaciones y commits.
+- **Qué hice yo:** revisé docstrings y cambios, confirmé el baseline, evalué el plan, ajusté el caso de máximo exacto, dirigí el orden TDD y ejecuté las verificaciones y commits.
