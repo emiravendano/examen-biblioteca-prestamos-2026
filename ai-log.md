@@ -37,3 +37,57 @@ Completa esta sección al final del examen:
 - **Modelo y proveedor:** (por ejemplo: el modelo y el servicio que usaste en OpenCode)
 - **Qué hizo la IA:** ...
 - **Qué hice yo:** ...
+
+### Entrada 1
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** memoria del proyecto
+- **Prompt clave (literal):**
+  > /init
+- **Qué propuso el agente:** preparé `AGENTS.md` con comandos de comprobación y las restricciones que el examen pide conservar.
+- **Decisión:** ajustado. Dejé solo las reglas útiles para orientar el trabajo; no añadí descripciones archivo por archivo ni consejos genéricos.
+- **Cómo lo verifiqué:** revisé `AGENTS.md`, ejecuté `python -m pytest` (10 passed) y `python reporte.py` (devolución y multa pendientes).
+
+### Entrada 2
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** plan TDD y revisión del código base
+- **Prompt clave (literal):**
+  > Quiero implementar `devolver` y `calcular_multa` de `prestamos.py` con TDD, una función a la vez. Propón un plan: para cada función, qué tests escribirías (uno por cada regla del docstring, incluidos los casos límite) y en qué orden. No escribas código todavía.
+- **Qué propuso el agente:** probar devolución correcta, préstamo inexistente y ya devuelto; después multa por atraso, sin devolución y límites de días/máximo. El plan empieza con tests y limita la implementación a `prestamos.py`.
+- **Decisión:** aceptado con una ampliación. Revisé también `dias_de_atraso`, porque la multa depende de ella; detecté que la fecha límite exacta se cuenta erróneamente como un día tarde. Añadí un ciclo RED/fix para corregir el defecto en su origen.
+- **Cómo lo verifiqué:** contrasté reglas y casos límite con los docstrings, revisé los archivos protegidos y confirmé que no se añaden dependencias.
+
+### Entrada 3
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** error detectado en `dias_de_atraso`
+- **Prompt clave (literal):**
+  > No asumas que el código provisto está libre de errores.
+- **Qué propuso el agente:** según el docstring, la devolución en la fecha límite debe producir 0 días; la implementación actual usa `+ 1` e informa 1.
+- **Decisión:** aceptado. Añadiré un test que demuestre el fallo y corregiré `dias_de_atraso` en su origen, sin cambiar tests existentes.
+- **Cómo lo verifiqué:** comparación directa del docstring con la expresión de cálculo; el test de regresión y el commit fix quedan registrados por separado.
+
+### Entrada 4
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** RED y GREEN de `devolver`
+- **Prompt clave (literal):**
+  > Escribe en `test_prestamos.py` los tests de `devolver`, uno por cada regla de su docstring, con el mismo estilo que los tests de `prestar`. No modifiques `prestamos.py`.
+- **Qué propuso el agente:** aún no implementado; los tests comprobarán el retorno y mutación del registro, id inexistente y devolución duplicada.
+- **Decisión:** los tests se guardarán y confirmarán antes de implementar la función.
+- **Cómo lo verifiqué:** pytest debe mostrar los casos nuevos fallando con `NotImplementedError` antes del cambio de producción y todo verde después.
+
+### Entrada 5
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** declaración de uso de IA
+- **Prompt clave (literal):**
+  > Implementa `devolver` en `prestamos.py` para que pasen los tests. No modifiques los tests.
+- **Qué propuso el agente:** asistencia en lectura del README, propuesta de plan, autoría/revisión de tests e implementación, y análisis de discrepancias entre docstrings y código.
+- **Decisión:** revisaré cada diff, los resultados RED/GREEN y los commits; yo dirijo el orden TDD y compruebo comandos/salida.
+- **Cómo lo verifiqué:** sesión ChatGPT Codex, modelo GPT-6 (OpenAI); las pruebas y commits locales permiten auditar la secuencia.
+
+- **Modelo y proveedor:** GPT-6, OpenAI (ChatGPT Codex).
+- **Qué hizo la IA:** ayudó a revisar las instrucciones, proponer el plan, preparar tests e implementación y detectar el error de límite en `dias_de_atraso`.
+- **Qué hice yo:** revisé docstrings y cambios, confirmé el baseline, evalué el plan, dirigí el orden TDD y ejecuté las verificaciones y commits.
