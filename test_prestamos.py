@@ -9,7 +9,7 @@ from datetime import date
 
 import pytest
 
-from prestamos import devolver, dias_de_atraso, prestar
+from prestamos import calcular_multa, devolver, dias_de_atraso, prestar
 
 HOY = date(2026, 11, 2)
 
@@ -125,3 +125,33 @@ def test_devolver_prestamo_ya_devuelto_da_error():
     prestamos = [prestamo(7, "L7", "Ana Quispe", devuelto=date(2026, 11, 3))]
     with pytest.raises(ValueError, match="El préstamo 7 ya fue devuelto"):
         devolver(prestamos, 7, date(2026, 11, 4))
+
+
+def test_calcular_multa_sin_devolucion_da_error():
+    with pytest.raises(ValueError, match="El préstamo 7 no ha sido devuelto"):
+        calcular_multa(prestamo(7, "L7", "Ana Quispe"))
+
+
+def test_calcular_multa_sin_atraso_es_cero():
+    p = prestamo(7, "L7", "Ana Quispe", devuelto=date(2026, 11, 3))
+    assert calcular_multa(p) == 0
+
+
+def test_calcular_multa_un_dia_de_atraso_son_50_centimos():
+    p = prestamo(7, "L7", "Ana Quispe", devuelto=date(2026, 11, 4))
+    assert calcular_multa(p) == 50
+
+
+def test_calcular_multa_cuatro_dias_de_atraso_son_200_centimos():
+    p = prestamo(7, "L7", "Ana Quispe", devuelto=date(2026, 11, 7))
+    assert calcular_multa(p) == 200
+
+
+def test_calcular_multa_llega_al_maximo_de_1000_centimos():
+    p = prestamo(7, "L7", "Ana Quispe", devuelto=date(2026, 11, 23))
+    assert calcular_multa(p) == 1000
+
+
+def test_calcular_multa_no_supera_el_maximo_de_1000_centimos():
+    p = prestamo(7, "L7", "Ana Quispe", devuelto=date(2026, 12, 3))
+    assert calcular_multa(p) == 1000
